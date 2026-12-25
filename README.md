@@ -233,3 +233,47 @@ This project is currently under active development. License details will be adde
 ---
 
 **OpsPilot — Smarter IT Service Management, Powered by AI.**
+
+
+**OpsPilot — Cloud & DevOps Engineering.**
+
+OpsPilot/
+│
+├── frontend/
+│   ├── src/
+│   ├── public/
+│   ├── Dockerfile
+│   └── package.json
+│
+├── backend/
+│   ├── src/
+│   ├── Dockerfile
+│   └── package.json
+│
+├── infrastructure/
+│   ├── terraform/
+│   │   ├── providers.tf
+│   │   ├── main.tf
+│   │   ├── variables.tf
+│   │   ├── outputs.tf
+│   │   └── modules/
+│   │
+│   └── ansible/
+│       ├── inventory/
+│       ├── playbooks/
+│       └── roles/
+│
+├── deployment/
+│   ├── nginx/
+│   ├── docker/
+│   └── scripts/
+│
+├── .github/
+│   └── workflows/
+│       ├── ci.yml
+│       └── deploy.yml
+│
+├── docker-compose.yml
+├── .dockerignore
+├── .gitignore
+└── README.md

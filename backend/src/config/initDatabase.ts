@@ -2,7 +2,7 @@
 import "dotenv/config";
 import { setServers } from "node:dns";
 import mongoose from "mongoose";
-import User from "../models/User";
+import models from "./modelRegistry";
 
 const initDatabase = async (): Promise<void> => {
   try {
@@ -12,7 +12,6 @@ const initDatabase = async (): Promise<void> => {
       throw new Error("MONGODB_URI is not defined");
     }
 
-    // Configure DNS for MongoDB Atlas SRV resolution
     setServers(["8.8.8.8", "1.1.1.1"]);
 
     await mongoose.connect(mongoURI);
@@ -21,25 +20,22 @@ const initDatabase = async (): Promise<void> => {
     console.log("Connected database:", mongoose.connection.name);
     console.log("Connected cluster:", mongoose.connection.host);
 
-    const collectionExists = await mongoose.connection.db
-      ?.listCollections({ name: "users" })
-      .hasNext();
+    // Initialize collections and indexes.
+    for (const model of models) {
+      await model.createCollection();
+      console.log(`Collection initialized: ${model.collection.name}`);
 
-    if (!collectionExists) {
-      await User.createCollection();
-      console.log("Users collection created");
-    } else {
-      console.log("Users collection already exists");
+      await model.createIndexes();
+      console.log(`Indexes created: ${model.modelName}`);
     }
 
-    await User.createIndexes();
-
-    console.log("User indexes created successfully");
+    console.log("Database initialization completed successfully");
   } catch (error) {
     console.error("Database initialization failed:", error);
     process.exitCode = 1;
   } finally {
     await mongoose.disconnect();
+    console.log("Database connection closed");
   }
 };
 
