@@ -1,5 +1,24 @@
 # OpsPilot
 
+## Environment Setup
+
+1. Clone the repository.
+2. Navigate to the backend directory.
+3. Install dependencies:
+
+   npm install
+
+4. Copy the example environment file:
+
+   Copy-Item .env.example .env
+
+5. Configure the environment variables in `.env`.
+
+6. Start the development server:
+
+   npm run dev
+   
+
 ### Smarter IT Service Management, Powered by AI.
 
 OpsPilot is an enterprise-grade, AI-powered IT Service Management (ITSM) SaaS platform designed to help organizations manage IT operations, automate support workflows, track assets, and resolve technical issues more efficiently.
