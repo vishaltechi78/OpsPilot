@@ -13,13 +13,15 @@ const getAccessSecret = (): string => {
 
 export interface AccessTokenPayload {
   userId: string;
+  sessionId: string;
 }
 
 export const generateAccessToken = (
   payload: AccessTokenPayload
 ): string => {
-  const expiresIn = (process.env.JWT_ACCESS_EXPIRES_IN ||
-    "15m") as SignOptions["expiresIn"];
+  const expiresIn = (
+    process.env.JWT_ACCESS_EXPIRES_IN || "15m"
+  ) as SignOptions["expiresIn"];
 
   return jwt.sign(payload, getAccessSecret(), {
     expiresIn,
@@ -38,12 +40,14 @@ export const verifyAccessToken = (
 
   if (
     typeof decoded === "string" ||
-    typeof decoded.userId !== "string"
+    typeof decoded.userId !== "string" ||
+    typeof decoded.sessionId !== "string"
   ) {
     throw new Error("Invalid access token payload");
   }
 
   return {
     userId: decoded.userId,
+    sessionId: decoded.sessionId,
   };
 };

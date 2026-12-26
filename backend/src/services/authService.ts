@@ -1,12 +1,11 @@
 import bcrypt from "bcrypt";
 import User from "../models/User";
-import {
-  generateAccessToken,
-} from "../utils/jwt";
+import { generateAccessToken } from "../utils/jwt";
 import {
   RegisterInput,
   LoginInput,
 } from "../validators/authValidator";
+import { createRefreshSession } from "./refreshTokenService";
 
 const SALT_ROUNDS = 12;
 
@@ -31,8 +30,13 @@ export const registerUser = async (input: RegisterInput) => {
     password: hashedPassword,
   });
 
+  const refreshSession = await createRefreshSession(
+    user._id.toString()
+  );
+
   const accessToken = generateAccessToken({
     userId: user._id.toString(),
+    sessionId: refreshSession.sessionId,
   });
 
   return {
@@ -45,6 +49,7 @@ export const registerUser = async (input: RegisterInput) => {
       status: user.status,
     },
     accessToken,
+    refreshToken: refreshSession.refreshToken,
   };
 };
 
@@ -73,8 +78,13 @@ export const loginUser = async (input: LoginInput) => {
   user.lastLoginAt = new Date();
   await user.save();
 
+  const refreshSession = await createRefreshSession(
+    user._id.toString()
+  );
+
   const accessToken = generateAccessToken({
     userId: user._id.toString(),
+    sessionId: refreshSession.sessionId,
   });
 
   return {
@@ -87,5 +97,6 @@ export const loginUser = async (input: LoginInput) => {
       status: user.status,
     },
     accessToken,
+    refreshToken: refreshSession.refreshToken,
   };
 };
