@@ -8,7 +8,7 @@ import {
   logout,
 } from "../controllers/authController";
 
-import { validateRequest } from "../middleware/validateRequest";
+import { validateRequest } from "../requests/validateRequest";
 
 import {
   registerSchema,
