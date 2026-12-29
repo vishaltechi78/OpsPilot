@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type SyntheticEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Eye, EyeOff, Mail, Lock } from "lucide-react";
 
@@ -36,6 +36,8 @@ export function RegisterPage() {
     acceptTerms: false,
   });
 
+  const [termsError, setTermsError] = useState(false);
+
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement>
   ) => {
@@ -50,15 +52,16 @@ export function RegisterPage() {
   };
 
   const handleSubmit = async (
-    e: React.FormEvent<HTMLFormElement>
+    e: SyntheticEvent<HTMLFormElement>
   ) => {
     e.preventDefault();
 
     if (formData.password !== formData.confirmPassword) {
       return;
     }
-
+    
     if (!formData.acceptTerms) {
+      setTermsError(true);
       return;
     }
 
@@ -213,12 +216,18 @@ export function RegisterPage() {
           <Checkbox
             id="acceptTerms"
             checked={formData.acceptTerms}
-            onCheckedChange={(checked) =>
+            onCheckedChange={(checked) => {
+              const accepted = checked === true;
+
               setFormData((previous) => ({
                 ...previous,
-                acceptTerms: checked === true,
-              }))
-            }
+                acceptTerms: accepted,
+              }));
+
+              if (accepted) {
+                setTermsError(false);
+              }
+            }}
           />
 
           <Label
@@ -228,6 +237,13 @@ export function RegisterPage() {
             I agree to the Terms of Service and Privacy Policy.
           </Label>
         </div>
+
+        {termsError && (
+          <p className="text-sm text-destructive">
+            Please accept the Terms of Service and Privacy Policy.
+          </p>
+        )}
+    
 
         {/* Password validation */}
         {formData.confirmPassword &&

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type SubmitEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Eye, EyeOff, Mail, Lock } from "lucide-react";
 
@@ -29,7 +29,7 @@ export function LoginPage() {
   const [rememberMe, setRememberMe] = useState(false);
 
   const handleSubmit = async (
-    e: React.FormEvent<HTMLFormElement>
+    e: SubmitEvent<HTMLFormElement>
   ) => {
     e.preventDefault();
 
