@@ -1,33 +1,50 @@
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { Eye, EyeOff, Mail, Lock } from "lucide-react";
 
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { Eye, EyeOff, Mail, Lock } from 'lucide-react';
-import { AuthLayout } from '@/features/auth/components/AuthLayout';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Checkbox } from '@/components/ui/checkbox';
+import { AuthLayout } from "@/features/auth/components/AuthLayout";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
+
+import { useAppDispatch, useAppSelector } from "@/hooks/redux";
+
+import {
+  login,
+  clearAuthError,
+} from "@/features/auth/store/authSlice";
 
 export function LoginPage() {
+  const dispatch = useAppDispatch();
+  const navigate = useNavigate();
+
+  const { isLoading, error } = useAppSelector(
+    (state) => state.auth
+  );
+
   const [showPassword, setShowPassword] = useState(false);
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [rememberMe, setRememberMe] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (
+    e: React.FormEvent<HTMLFormElement>
+  ) => {
     e.preventDefault();
 
-    if (!email.trim() || !password) {
-      return;
+    try {
+      await dispatch(
+        login({
+          email: email.trim(),
+          password,
+        })
+      ).unwrap();
+
+      navigate("/", { replace: true });
+    } catch {
+      // Error is already stored in Redux.
     }
-
-    console.log({
-      email,
-      password,
-      rememberMe,
-    });
-
-    // Authentication API integration will come next.
   };
 
   return (
@@ -52,7 +69,10 @@ export function LoginPage() {
               type="email"
               placeholder="you@example.com"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                dispatch(clearAuthError());
+              }}
               className="h-11 pl-10"
               required
             />
@@ -80,18 +100,25 @@ export function LoginPage() {
 
             <Input
               id="password"
-              type={showPassword ? 'text' : 'password'}
+              type={showPassword ? "text" : "password"}
               placeholder="Enter your password"
               value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              onChange={(e) => {
+                setPassword(e.target.value);
+                dispatch(clearAuthError());
+              }}
               className="h-11 pl-10 pr-11"
               required
             />
 
             <button
               type="button"
-              onClick={() => setShowPassword((previous) => !previous)}
-              aria-label={showPassword ? 'Hide password' : 'Show password'}
+              onClick={() =>
+                setShowPassword((previous) => !previous)
+              }
+              aria-label={
+                showPassword ? "Hide password" : "Show password"
+              }
               className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
             >
               {showPassword ? (
@@ -121,14 +148,28 @@ export function LoginPage() {
           </Label>
         </div>
 
+        {/* Backend error */}
+        {error && (
+          <p
+            role="alert"
+            className="text-sm text-destructive"
+          >
+            {error}
+          </p>
+        )}
+
         {/* Submit */}
-        <Button type="submit" className="h-11 w-full">
-          Sign in
+        <Button
+          type="submit"
+          disabled={isLoading}
+          className="h-11 w-full"
+        >
+          {isLoading ? "Signing in..." : "Sign in"}
         </Button>
 
         {/* Register Link */}
         <p className="text-center text-sm text-muted-foreground">
-          Don't have an account?{' '}
+          Don't have an account?{" "}
           <Link
             to="/register"
             className="font-semibold text-primary hover:underline"
@@ -136,7 +177,6 @@ export function LoginPage() {
             Create an account
           </Link>
         </p>
-
       </form>
     </AuthLayout>
   );

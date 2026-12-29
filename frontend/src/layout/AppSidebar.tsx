@@ -24,6 +24,8 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 
+import { useAppSelector } from "@/hooks/redux";
+
 interface AppSidebarProps {
   collapsed: boolean;
   onToggle: () => void;
@@ -55,7 +57,17 @@ const navigation = [
 ];
 
 function AppSidebar({ collapsed, onToggle }: AppSidebarProps) {
-  const [workspace, setWorkspace] = useState('My Workspace');
+  const [workspace, setWorkspace] = useState("My Workspace");
+
+  const user = useAppSelector((state) => state.auth.user);
+
+  const fullName = user
+    ? `${user.firstName} ${user.lastName}`
+    : "User";
+
+  const initials = user
+    ? `${user.firstName.charAt(0)}${user.lastName.charAt(0)}`.toUpperCase()
+    : "U";
 
   return (
     <aside
@@ -215,16 +227,17 @@ function AppSidebar({ collapsed, onToggle }: AppSidebarProps) {
         {/* User Profile */}
         <div className="flex items-center gap-3 border-t border-sidebar-border px-2 pt-4">
           <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-blue-500/15 text-sm font-semibold text-blue-600 dark:text-blue-300">
-            VG
+            {initials}
           </div>
 
           {!collapsed && (
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold text-sidebar-foreground">
-                Vishal Gautam
+                {fullName}
               </p>
-              <p className="text-xs text-sidebar-foreground/50">
-                Account
+
+              <p className="truncate text-xs text-sidebar-foreground/50">
+                {user?.email}
               </p>
             </div>
           )}

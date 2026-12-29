@@ -26,11 +26,16 @@ export const registerLimiter = rateLimit({
 });
 
 // Refresh rate limiter
+// Refresh rate limiter
 export const refreshLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 10,
   standardHeaders: "draft-8",
   legacyHeaders: false,
+
+  // Do not count requests when there is no refresh token.
+  skip: (req) => !req.cookies?.refreshToken,
+
   message: {
     success: false,
     message: "Too many refresh attempts. Please try again later.",

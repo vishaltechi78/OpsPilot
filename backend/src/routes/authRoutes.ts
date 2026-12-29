@@ -48,9 +48,6 @@ router.post(
 // GET /api/v1/auth/me
 router.get("/me", authenticate, getCurrentUser);
 
-// POST /api/v1/auth/refresh
-router.post("/refresh", refreshAccessToken);
-
 // POST /api/v1/auth/logout
 router.post("/logout", logout);
 

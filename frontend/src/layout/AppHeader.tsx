@@ -32,8 +32,37 @@ import {
 
 import { useTheme } from '@/providers/ThemeProvider';
 
+import { useNavigate } from "react-router-dom";
+
+import { useAppDispatch, useAppSelector } from "@/hooks/redux";
+import { logout } from "@/features/auth/store/authSlice";
+
 export default function AppHeader() {
   const { theme, setTheme } = useTheme();
+
+  const dispatch = useAppDispatch();
+  const navigate = useNavigate();
+
+  const user = useAppSelector((state) => state.auth.user);
+  const isLoading = useAppSelector((state) => state.auth.isLoading);
+
+  const fullName = user
+    ? `${user.firstName} ${user.lastName}`
+    : "User";
+
+  const initials = user
+    ? `${user.firstName.charAt(0)}${user.lastName.charAt(0)}`.toUpperCase()
+    : "U";
+
+  const handleLogout = async () => {
+    try {
+      await dispatch(logout()).unwrap();
+
+      navigate("/login", { replace: true });
+    } catch (error) {
+      console.error("Logout failed:", error);
+    }
+  };
 
   return (
     <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-border bg-background px-6 text-foreground">
@@ -121,16 +150,16 @@ export default function AppHeader() {
             className="flex items-center gap-3 border-l border-border pl-4 outline-none transition hover:opacity-80"
           >
             <div className="flex size-9 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary">
-              VG
+              {initials}
             </div>
 
             <div className="hidden text-left sm:block">
               <p className="text-sm font-semibold text-foreground">
-                Vishal Gautam
+                {fullName}
               </p>
 
               <p className="text-xs text-muted-foreground">
-                Administrator
+                {user?.email}
               </p>
             </div>
 
@@ -138,16 +167,16 @@ export default function AppHeader() {
           </DropdownMenuTrigger>
 
           <DropdownMenuContent align="end" className="w-56">
-
             {/* User Information */}
             <DropdownMenuGroup>
               <DropdownMenuLabel>
                 <div className="flex flex-col gap-1">
                   <span className="text-sm font-semibold">
-                    Vishal Gautam
+                    {fullName}
                   </span>
+
                   <span className="text-xs font-normal text-muted-foreground">
-                    Administrator
+                    {user?.email}
                   </span>
                 </div>
               </DropdownMenuLabel>
@@ -176,12 +205,19 @@ export default function AppHeader() {
             <DropdownMenuSeparator />
 
             {/* Logout */}
-            <DropdownMenuGroup>
-              <DropdownMenuItem className="text-destructive focus:text-destructive">
-                <LogOut size={16} />
-                <span>Log out</span>
-              </DropdownMenuItem>
-            </DropdownMenuGroup>
+            <DropdownMenuItem
+              onClick={() => {
+                void handleLogout();
+              }}
+              disabled={isLoading}
+              className="text-destructive focus:text-destructive"
+            >
+              <LogOut size={16} />
+
+              <span>
+                {isLoading ? "Signing out..." : "Log out"}
+              </span>
+            </DropdownMenuItem>
 
           </DropdownMenuContent>
         </DropdownMenu>
